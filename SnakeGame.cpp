@@ -99,6 +99,15 @@ void clearScreen() {
 //     system("cls");
 // }
 
+// A Player bundles the state that must exist once per snake in the round.
+// The number of snakes in a Round is expressed as players.size() below,
+// instead of being implied by how many separately-named variables exist.
+struct Player {
+    Snake snake;
+    char direction;
+    int score;
+};
+
 int main() {
     // system("chcp 65001");
     // Sleep(5000);
@@ -122,20 +131,26 @@ int main() {
     while(playAgain){
 
         GameGrid grid(20, 20);
-        Snake snake(grid.getWidth() / 2, grid.getHeight() / 2, 2, grid.getHeight(), grid.getWidth());
         Food food(grid.getHeight(), grid.getWidth());
-    
-        food.randomFoodPosition(snake.getSnakeBody());
-        
-        char direction = 'D';
+
+        // The round's snake count lives here, in one place, as the size of
+        // this vector. Today it holds one Player; that is the only fact
+        // that changes to add another.
+        vector<Player> players;
+        players.push_back(Player{
+            Snake(grid.getWidth() / 2, grid.getHeight() / 2, 2, grid.getHeight(), grid.getWidth()),
+            'D',
+            0
+        });
+
+        food.randomFoodPosition(players[0].snake.getSnakeBody());
+
         bool gameOver = false;
-        int score = 0;
-    
-        
+
         while (!gameOver) {
             // Draw
             // grid.clearScreen();
-            grid.drawGameGrid(snake, food, score);
+            grid.drawGameGrid(players[0].snake, food, players[0].score);
             
             // Input
             if (kbhit()) {
@@ -145,27 +160,33 @@ int main() {
                 }
                 if (input == 'w' || input == 'W' || input == 'a' || input == 'A' ||
                     input == 's' || input == 'S' || input == 'd' || input == 'D') {
-                    direction = toupper(input);
+                    players[0].direction = toupper(input);
                 }
             }
-            
-            snake.move(direction, false);
-    
-            // auto head = snake.getSnakeBody()[0];
-            // cout << "Snake head at (" << head.x << "," << head.y << ")" << endl;
-    
-            if(snake.isCollision()){
-                gameOver = true;
-                break;
+
+            for (auto& player : players) {
+                player.snake.move(player.direction, false);
             }
-    
+
+            for (const auto& player : players) {
+                if (player.snake.isCollision()) {
+                    gameOver = true;
+                    break;
+                }
+            }
+            if (gameOver) break;
+
             // Check food collision
-            if (snake.getSnakeBody()[0].x == food.getPosition().x && snake.getSnakeBody()[0].y == food.getPosition().y) {
-                score += 10;
-                snake.move(direction, true);
-                food.randomFoodPosition(snake.getSnakeBody());
+            for (auto& player : players) {
+                if (player.snake.getSnakeBody()[0].x == food.getPosition().x &&
+                    player.snake.getSnakeBody()[0].y == food.getPosition().y) {
+                    player.score += 10;
+                    player.snake.move(player.direction, true);
+                    food.randomFoodPosition(player.snake.getSnakeBody());
+                    break;
+                }
             }
-    
+
            
             // Sleep(200); // Game speed
 
@@ -174,7 +195,7 @@ int main() {
     
 
         if (playAgain) {  // Only show if not quit with 'X'
-            grid.showGameOver(score);
+            grid.showGameOver(players[0].score);
             
             // Wait for user choice
             bool validInput = false;
