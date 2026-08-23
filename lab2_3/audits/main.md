@@ -10,4 +10,4 @@ Confidence levels per `review-accuracy-calibration`: C4 (near-certain) down to C
 | 4 | Data Class tendency | `Snake.h:8-10` (`struct Point`) | C2 | `Point` is a bare data holder; acceptable at this size, flagged only because `Food` and `Snake` both reach into `.x`/`.y` directly rather than through behavior. |
 | 5 | Magic numbers | `SnakeGame.cpp:129` (`GameGrid grid(20, 20)`), `Snake.cpp` scoring `+= 10` | C2 | Grid size and score increment are inline literals with no named constant. |
 
-No Large Class or Feature Envy findings at this commit — classes are still small (Snake 83 lines, Food 62 lines).
+Classes are still small at this commit (`Snake.cpp` 83 lines, `Food.cpp` 62 lines) — no findings beyond the five above.
